@@ -1,34 +1,52 @@
 import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { AddressMap } from "@/components/AddressMap";
+import { EnquirySend } from "@/components/EnquirySend";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Phone, Mail, MapPin, Clock, Send } from "lucide-react";
-import { useToast } from "@/hooks/use-toast";
+import { Phone, Mail, MapPin, Clock } from "lucide-react";
+import { site } from "@/config/site";
+import { claims } from "@/content/claims";
+import { services } from "@/content/services";
+import { useEnquiry } from "@/hooks/use-enquiry";
+import { usePageMeta } from "@/hooks/use-page-meta";
+
+const emptyForm = { firstName: "", lastName: "", email: "", phone: "", company: "", service: "", message: "" };
 
 const Contact = () => {
-  const { toast } = useToast();
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  usePageMeta(
+    "Contact Us",
+    "Ask Dessmi Ltd for a free consultation and a quote for waste collection, fumigation, cleaning or recycling in Mombasa.",
+  );
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    setIsSubmitting(true);
-    
-    // Simulate form submission
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    
-    toast({
-      title: "Message Sent!",
-      description: "Thank you for contacting us. We'll respond within 24 hours.",
-    });
-    
-    setIsSubmitting(false);
-    (e.target as HTMLFormElement).reset();
-  };
+  // Links on the Services page bring the service along: /contact?service=recycling
+  const [params] = useSearchParams();
+  const [form, setForm] = useState({
+    ...emptyForm,
+    service: services.find((service) => service.id === params.get("service"))?.name ?? "",
+  });
+  const change = (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+    setForm({ ...form, [event.target.id]: event.target.value });
+
+  const name = `${form.firstName.trim()} ${form.lastName.trim()}`;
+  const enquiry = useEnquiry({
+    subject: `Quote request from ${name}`,
+    opening: `Hello ${site.name}, I would like a quote.`,
+    fields: [
+      { name: "name", label: "Name", value: name },
+      { name: "email", label: "Email", value: form.email },
+      { name: "phone", label: "Phone", value: form.phone },
+      { name: "company", label: "Company", value: form.company },
+      { name: "service", label: "Service", value: form.service },
+      { name: "message", label: "Message", value: form.message },
+    ],
+    onSent: () => setForm(emptyForm),
+  });
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -58,75 +76,122 @@ const Contact = () => {
                 <CardHeader>
                   <CardTitle>Request a Quote</CardTitle>
                   <CardDescription>
-                    Fill out the form below and our team will get back to you within 24 hours.
+                    Tell us what you need, and our team will get back to you
+                    {claims.answerTime.confirmed && ` ${claims.answerTime.usual}`}.
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <form onSubmit={handleSubmit} className="space-y-6">
-                    <div className="grid gap-4 sm:grid-cols-2">
-                      <div className="space-y-2">
-                        <Label htmlFor="firstName">First Name</Label>
-                        <Input id="firstName" placeholder="John" required />
+                  <form onSubmit={enquiry.submit} className="space-y-6">
+                    <fieldset disabled={enquiry.status === "sending"} className="min-w-0 space-y-6">
+                      <div className="grid gap-4 sm:grid-cols-2">
+                        <div className="space-y-2">
+                          <Label htmlFor="firstName">First Name</Label>
+                          <Input
+                            id="firstName"
+                            placeholder="John"
+                            value={form.firstName}
+                            onChange={change}
+                            autoComplete="given-name"
+                            maxLength={60}
+                            pattern=".*\S.*"
+                            title="Please enter your name."
+                            required
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <Label htmlFor="lastName">Last Name</Label>
+                          <Input
+                            id="lastName"
+                            placeholder="Doe"
+                            value={form.lastName}
+                            onChange={change}
+                            autoComplete="family-name"
+                            maxLength={60}
+                            pattern=".*\S.*"
+                            title="Please enter your name."
+                            required
+                          />
+                        </div>
                       </div>
+
                       <div className="space-y-2">
-                        <Label htmlFor="lastName">Last Name</Label>
-                        <Input id="lastName" placeholder="Doe" required />
+                        <Label htmlFor="email">Email</Label>
+                        <Input
+                          id="email"
+                          type="email"
+                          placeholder="john@company.com"
+                          value={form.email}
+                          onChange={change}
+                          autoComplete="email"
+                          maxLength={200}
+                          required
+                        />
                       </div>
-                    </div>
 
-                    <div className="space-y-2">
-                      <Label htmlFor="email">Email</Label>
-                      <Input id="email" type="email" placeholder="john@company.com" required />
-                    </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="phone">Phone Number</Label>
+                        <Input
+                          id="phone"
+                          type="tel"
+                          placeholder="0700 000 000"
+                          value={form.phone}
+                          onChange={change}
+                          autoComplete="tel"
+                          maxLength={30}
+                          pattern="(?:\D*\d){7}.*"
+                          title="Please enter a phone number with at least 7 digits."
+                          required
+                        />
+                      </div>
 
-                    <div className="space-y-2">
-                      <Label htmlFor="phone">Phone Number</Label>
-                      <Input id="phone" type="tel" placeholder="0700 000 000" required />
-                    </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="company">Company Name</Label>
+                        <Input
+                          id="company"
+                          placeholder="Your Company Ltd"
+                          value={form.company}
+                          onChange={change}
+                          autoComplete="organization"
+                          maxLength={100}
+                        />
+                      </div>
 
-                    <div className="space-y-2">
-                      <Label htmlFor="company">Company Name</Label>
-                      <Input id="company" placeholder="Your Company Ltd" />
-                    </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="service">Service Interested In</Label>
+                        <Select value={form.service} onValueChange={(service) => setForm({ ...form, service })}>
+                          <SelectTrigger id="service">
+                            <SelectValue placeholder="Select a service" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {services.map((service) => (
+                              <SelectItem key={service.id} value={service.name}>
+                                {service.name}
+                              </SelectItem>
+                            ))}
+                            <SelectItem value="Multiple Services">Multiple Services</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
 
-                    <div className="space-y-2">
-                      <Label htmlFor="service">Service Interested In</Label>
-                      <Select>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select a service" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="waste-collection">Waste Collection</SelectItem>
-                          <SelectItem value="fumigation">Fumigation Services</SelectItem>
-                          <SelectItem value="cleaning">Environmental Cleaning</SelectItem>
-                          <SelectItem value="recycling">Recycling Programs</SelectItem>
-                          <SelectItem value="sanitary-bins">Sanitary Bins</SelectItem>
-                          <SelectItem value="consulting">Environmental Consulting</SelectItem>
-                          <SelectItem value="multiple">Multiple Services</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="message">Message</Label>
+                        <Textarea 
+                          id="message" 
+                          placeholder="Tell us about your waste management needs..."
+                          rows={4}
+                          value={form.message}
+                          onChange={(event) => {
+                            const blank = !event.target.value.trim();
+                            event.target.setCustomValidity(blank ? "Please write your message." : "");
+                            change(event);
+                          }}
+                          maxLength={3000}
+                          required
+                        />
+                      </div>
+                    </fieldset>
 
-                    <div className="space-y-2">
-                      <Label htmlFor="message">Message</Label>
-                      <Textarea 
-                        id="message" 
-                        placeholder="Tell us about your waste management needs..."
-                        rows={4}
-                        required
-                      />
-                    </div>
-
-                    <Button type="submit" className="w-full" disabled={isSubmitting}>
-                      {isSubmitting ? (
-                        "Sending..."
-                      ) : (
-                        <>
-                          Send Message
-                          <Send className="ml-2 h-4 w-4" />
-                        </>
-                      )}
-                    </Button>
+                    <EnquirySend enquiry={enquiry} />
                   </form>
                 </CardContent>
               </Card>
@@ -142,8 +207,8 @@ const Contact = () => {
                       </div>
                       <div>
                         <h3 className="font-semibold text-foreground">Phone</h3>
-                        <a href="tel:0725929621" className="text-muted-foreground hover:text-primary">
-                          0725 929621
+                        <a href={site.phoneLink} className="text-muted-foreground hover:text-primary">
+                          {site.phone}
                         </a>
                       </div>
                     </div>
@@ -154,8 +219,8 @@ const Contact = () => {
                       </div>
                       <div>
                         <h3 className="font-semibold text-foreground">Email</h3>
-                        <a href="mailto:dessmilimited@yahoo.com" className="text-muted-foreground hover:text-primary">
-                          dessmilimited@yahoo.com
+                        <a href={`mailto:${site.email}`} className="text-muted-foreground hover:text-primary">
+                          {site.email}
                         </a>
                       </div>
                     </div>
@@ -167,7 +232,7 @@ const Contact = () => {
                       <div>
                         <h3 className="font-semibold text-foreground">Location</h3>
                         <p className="text-muted-foreground">
-                          Bamburi, Mombasa, Kenya
+                          {site.address}
                         </p>
                       </div>
                     </div>
@@ -179,31 +244,27 @@ const Contact = () => {
                       <div>
                         <h3 className="font-semibold text-foreground">Business Hours</h3>
                         <p className="text-muted-foreground">
-                          Monday - Friday: 8:00 AM - 6:00 PM<br />
-                          Saturday: 8:00 AM - 2:00 PM<br />
-                          24/7 Emergency Services Available
+                          {site.hours.map((line) => <span key={line} className="block">{line}</span>)}
+                          {claims.emergency.confirmed && "24/7 Emergency Services Available"}
                         </p>
                       </div>
                     </div>
                   </div>
                 </div>
 
-                {/* Map Placeholder */}
-                <div className="overflow-hidden rounded-xl border border-border">
-                  <div className="aspect-video bg-muted/50 flex items-center justify-center">
-                    <div className="text-center text-muted-foreground">
-                      <MapPin className="mx-auto mb-2 h-8 w-8" />
-                      <p>Bamburi, Mombasa, Kenya</p>
-                    </div>
-                  </div>
-                </div>
+                <AddressMap />
 
                 {/* Quick Response */}
                 <div className="rounded-xl border border-border bg-primary/5 p-6">
-                  <h3 className="mb-2 font-semibold text-foreground">Quick Response Guarantee</h3>
+                  <h3 className="mb-2 font-semibold text-foreground">Is it urgent?</h3>
                   <p className="text-sm text-muted-foreground">
-                    We aim to respond to all inquiries within 2 hours during business hours. 
-                    For urgent matters, call us directly for immediate assistance.
+                    {claims.answerTime.confirmed &&
+                      `We aim to respond to all inquiries ${claims.answerTime.officeHours} during business hours. `}
+                    Call us directly on{" "}
+                    <a href={site.phoneLink} className="font-medium text-primary underline">
+                      {site.phone}
+                    </a>
+                    .
                   </p>
                 </div>
               </div>
