@@ -1,9 +1,34 @@
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { CTASection } from "@/components/home/CTASection";
-import { Target, Eye, Heart, Leaf, Users, Award } from "lucide-react";
+import { Target, Eye, Heart, Leaf, CheckCircle } from "lucide-react";
+import logo from "@/assets/logo.jpg";
+import { site } from "@/config/site";
+import { claims } from "@/content/claims";
+import { usePageMeta } from "@/hooks/use-page-meta";
+
+const { years, clients, recycled, programs } = claims.stats;
+
+const impact = [
+  { ...years, label: "Years of Service", color: "text-primary" },
+  { ...clients, label: "Business Clients", color: "text-secondary" },
+  { ...recycled, label: "Tons Recycled Yearly", color: "text-accent" },
+  { ...programs, label: "Community Programs", color: "text-primary" },
+].filter((item) => item.confirmed);
+
+const practice = [
+  "Recycling of plastics, paper and metal",
+  "Composting of organic waste",
+  "Training in sorting waste at the source",
+  "Waste audits that show what can be avoided",
+];
 
 const About = () => {
+  usePageMeta(
+    "About Us",
+    "Dessmi Ltd is a waste management company in Bamburi, Mombasa. Our story, mission, vision and values.",
+  );
+
   return (
     <div className="flex min-h-screen flex-col">
       <Header />
@@ -36,7 +61,7 @@ const About = () => {
                       how businesses approach waste management while protecting our coastal environment.
                     </p>
                     <p>
-                      From our headquarters in Bamburi, we've grown to serve hundreds of commercial 
+                      From our headquarters in Bamburi, we {claims.manyClients.confirmed ? "have grown to serve hundreds of" : "serve"} commercial 
                       and institutional clients across Kenya, always maintaining our commitment to 
                       environmental excellence and community welfare.
                     </p>
@@ -47,7 +72,12 @@ const About = () => {
                     </p>
                   </div>
                 </div>
-                <div className="aspect-video rounded-2xl bg-gradient-to-br from-primary/20 via-secondary/20 to-accent/20" />
+                <div className="rounded-2xl bg-gradient-to-br from-primary/20 via-secondary/20 to-accent/20 p-4">
+                  <div className="flex h-full flex-col items-center justify-center rounded-xl border border-border bg-white p-6 text-center">
+                    <img src={logo} alt="" className="h-48 w-auto" />
+                    <p className="font-medium text-primary">{site.address}</p>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -94,58 +124,52 @@ const About = () => {
         </section>
 
         {/* Impact */}
-        <section className="py-16">
-          <div className="container px-4 md:px-6">
-            <div className="mb-12 text-center">
-              <h2 className="mb-4 text-3xl font-bold text-foreground">Our Impact</h2>
-              <p className="mx-auto max-w-2xl text-muted-foreground">
-                Measurable results that demonstrate our commitment to environmental sustainability.
-              </p>
-            </div>
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-              <div className="rounded-xl border border-border bg-card p-6 text-center">
-                <div className="mb-2 text-4xl font-bold text-primary">15+</div>
-                <div className="text-muted-foreground">Years of Service</div>
-              </div>
-              <div className="rounded-xl border border-border bg-card p-6 text-center">
-                <div className="mb-2 text-4xl font-bold text-secondary">500+</div>
-                <div className="text-muted-foreground">Business Clients</div>
-              </div>
-              <div className="rounded-xl border border-border bg-card p-6 text-center">
-                <div className="mb-2 text-4xl font-bold text-accent">1000+</div>
-                <div className="text-muted-foreground">Tons Recycled Yearly</div>
-              </div>
-              <div className="rounded-xl border border-border bg-card p-6 text-center">
-                <div className="mb-2 text-4xl font-bold text-primary">50+</div>
-                <div className="text-muted-foreground">Community Programs</div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Partnerships */}
-        <section className="bg-muted/30 py-16">
-          <div className="container px-4 md:px-6">
-            <div className="mx-auto max-w-3xl text-center">
-              <h2 className="mb-4 text-3xl font-bold text-foreground">Conservation Partnerships</h2>
-              <p className="mb-8 text-muted-foreground">
-                We're proud to partner with leading environmental organizations to maximize our impact.
-              </p>
-              <div className="rounded-xl border border-border bg-card p-8">
-                <div className="mb-4 flex justify-center">
-                  <div className="flex h-16 w-16 items-center justify-center rounded-full bg-secondary/10">
-                    <Leaf className="h-8 w-8 text-secondary" />
-                  </div>
-                </div>
-                <h3 className="mb-2 text-xl font-bold text-foreground">WWF Kenya Partnership</h3>
-                <p className="text-muted-foreground">
-                  Working together to protect Kenya's coastal ecosystems through beach cleanups, 
-                  marine debris reduction, and community education programs.
+        {impact.length > 0 && (
+          <section className="py-16">
+            <div className="container px-4 md:px-6">
+              <div className="mb-12 text-center">
+                <h2 className="mb-4 text-3xl font-bold text-foreground">Our Impact</h2>
+                <p className="mx-auto max-w-2xl text-muted-foreground">
+                  Measurable results that demonstrate our commitment to environmental sustainability.
                 </p>
               </div>
+              <div className="flex flex-wrap justify-center gap-6">
+                {impact.map((item) => (
+                  <div key={item.label} className="w-full rounded-xl border border-border bg-card p-6 text-center sm:w-60">
+                    <div className={`mb-2 text-4xl font-bold ${item.color}`}>{item.value}</div>
+                    <div className="text-muted-foreground">{item.label}</div>
+                  </div>
+                ))}
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
+        )}
+
+        {/* Partnerships */}
+        {claims.wwfPartnership.confirmed && (
+          <section className="bg-muted/30 py-16">
+            <div className="container px-4 md:px-6">
+              <div className="mx-auto max-w-3xl text-center">
+                <h2 className="mb-4 text-3xl font-bold text-foreground">Conservation Partnerships</h2>
+                <p className="mb-8 text-muted-foreground">
+                  We're proud to partner with leading environmental organizations to maximize our impact.
+                </p>
+                <div className="rounded-xl border border-border bg-card p-8">
+                  <div className="mb-4 flex justify-center">
+                    <div className="flex h-16 w-16 items-center justify-center rounded-full bg-secondary/10">
+                      <Leaf className="h-8 w-8 text-secondary" />
+                    </div>
+                  </div>
+                  <h3 className="mb-2 text-xl font-bold text-foreground">WWF Kenya Partnership</h3>
+                  <p className="text-muted-foreground">
+                    Working together to protect Kenya's coastal ecosystems through beach cleanups, 
+                    marine debris reduction, and community education programs.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </section>
+        )}
 
         {/* SDG Alignment */}
         <section className="py-16">
@@ -175,7 +199,19 @@ const About = () => {
                     </li>
                   </ul>
                 </div>
-                <div className="aspect-square rounded-2xl bg-gradient-to-br from-primary/20 via-secondary/20 to-accent/20" />
+                <div className="rounded-2xl bg-gradient-to-br from-primary/20 via-secondary/20 to-accent/20 p-4 sm:p-8">
+                  <div className="rounded-xl border border-border bg-card p-6 sm:p-8">
+                    <h3 className="mb-4 text-xl font-bold text-foreground">What We Do About It</h3>
+                    <ul className="space-y-3">
+                      {practice.map((item) => (
+                        <li key={item} className="flex items-start gap-3">
+                          <CheckCircle className="mt-0.5 h-5 w-5 shrink-0 text-secondary" />
+                          <span className="text-muted-foreground">{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
               </div>
             </div>
           </div>

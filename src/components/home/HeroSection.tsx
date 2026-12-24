@@ -1,6 +1,21 @@
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Shield, Leaf, Users } from "lucide-react";
+import { ArrowRight, CalendarCheck, Leaf, MapPin, Recycle, Shield, Users } from "lucide-react";
+import { claims } from "@/content/claims";
+
+const { years, clients, recycled } = claims.stats;
+
+/** Three cards: first the numbers that the company confirmed, then what is certain anyway. */
+const highlights = [
+  ...(years.confirmed ? [{ icon: Shield, title: years.value, text: "Years of Experience", isNumber: true }] : []),
+  ...(clients.confirmed ? [{ icon: Users, title: clients.value, text: "Satisfied Clients", isNumber: true }] : []),
+  ...(recycled.confirmed ? [{ icon: Leaf, title: recycled.value, text: "Tons Recycled Yearly", isNumber: true }] : []),
+  { icon: CalendarCheck, title: "Scheduled Pickups", text: "Daily, weekly or custom", isNumber: false },
+  { icon: Recycle, title: "Recycling", text: "Plastics, paper, metal and organic waste", isNumber: false },
+  { icon: MapPin, title: "Based in Bamburi", text: "Serving businesses across Kenya", isNumber: false },
+].slice(0, 3);
+
+const tints = ["bg-primary/10 text-primary", "bg-secondary/10 text-secondary", "bg-accent/10 text-accent"];
 
 export function HeroSection() {
   return (
@@ -18,8 +33,10 @@ export function HeroSection() {
           </h1>
           
           <p className="mx-auto mb-8 max-w-2xl text-lg text-muted-foreground md:text-xl">
-            Dessmi Ltd delivers comprehensive waste management, fumigation, and environmental cleaning services. 
-            Trusted by businesses across Kenya for sustainable, reliable solutions.
+            Dessmi Ltd delivers comprehensive waste management, fumigation, and environmental cleaning services.{" "}
+            {claims.manyClients.confirmed
+              ? "Trusted by businesses across Kenya for sustainable, reliable solutions."
+              : "Sustainable, reliable solutions for businesses across Kenya."}
           </p>
           
           <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
@@ -37,35 +54,19 @@ export function HeroSection() {
 
         {/* Trust Indicators */}
         <div className="mt-16 grid gap-6 md:grid-cols-3">
-          <div className="flex items-center gap-4 rounded-lg border border-border bg-card p-6">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-primary/10">
-              <Shield className="h-6 w-6 text-primary" />
+          {highlights.map((item, index) => (
+            <div key={item.title} className="flex items-center gap-4 rounded-lg border border-border bg-card p-6">
+              <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-lg ${tints[index]}`}>
+                <item.icon className="h-6 w-6" />
+              </div>
+              <div>
+                <div className={`font-bold text-foreground ${item.isNumber ? "text-2xl" : "text-lg"}`}>
+                  {item.title}
+                </div>
+                <div className="text-sm text-muted-foreground">{item.text}</div>
+              </div>
             </div>
-            <div>
-              <div className="text-2xl font-bold text-foreground">15+</div>
-              <div className="text-sm text-muted-foreground">Years of Experience</div>
-            </div>
-          </div>
-          
-          <div className="flex items-center gap-4 rounded-lg border border-border bg-card p-6">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-secondary/10">
-              <Users className="h-6 w-6 text-secondary" />
-            </div>
-            <div>
-              <div className="text-2xl font-bold text-foreground">500+</div>
-              <div className="text-sm text-muted-foreground">Satisfied Clients</div>
-            </div>
-          </div>
-          
-          <div className="flex items-center gap-4 rounded-lg border border-border bg-card p-6">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-accent/10">
-              <Leaf className="h-6 w-6 text-accent" />
-            </div>
-            <div>
-              <div className="text-2xl font-bold text-foreground">1000+</div>
-              <div className="text-sm text-muted-foreground">Tons Recycled Yearly</div>
-            </div>
-          </div>
+          ))}
         </div>
       </div>
     </section>
