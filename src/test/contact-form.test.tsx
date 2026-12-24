@@ -143,6 +143,8 @@ describe("contact form with a form service", () => {
   it.each([
     ["an error", () => Promise.resolve(answer({ error: "no" }, 500))],
     ["a refusal with status 200", () => Promise.resolve(answer({ success: false }))],
+    ["an error with status 200", () => Promise.resolve(answer({ error: "Form not found" }))],
+    ["a list of errors with status 200", () => Promise.resolve(answer({ errors: [{ message: "no" }] }))],
     ["a web page in place of an answer", () => Promise.resolve(new Response("<!doctype html>"))],
     ["no connection", () => Promise.reject(new TypeError("Failed to fetch"))],
   ])("keeps the text and offers another way after %s", async (_name, reply) => {

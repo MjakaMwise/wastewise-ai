@@ -49,7 +49,8 @@ export const postEnquiry = async (endpoint: string, subject: string, fields: Enq
     if (!response.ok) return false;
     const answer = await response.json();
     // Some services answer "200 OK" and say in the text that they refused the message.
-    return String(answer.success) !== "false" && String(answer.ok) !== "false";
+    const refused = answer.error || answer.errors?.length;
+    return !refused && String(answer.success) !== "false" && String(answer.ok) !== "false";
   } catch {
     return false;
   } finally {
