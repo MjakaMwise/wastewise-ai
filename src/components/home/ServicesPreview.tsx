@@ -6,31 +6,37 @@ import { Trash2, Bug, Sparkles, Recycle, Package, BookOpen, ArrowRight } from "l
 const services = [
   {
     icon: Trash2,
+    id: "waste-collection",
     title: "Waste Collection",
     description: "Industrial and commercial waste collection with scheduled pickups tailored to your business needs.",
   },
   {
     icon: Bug,
+    id: "fumigation",
     title: "Fumigation Services",
     description: "Professional pest control and fumigation for commercial premises, ensuring a safe environment.",
   },
   {
     icon: Sparkles,
+    id: "cleaning",
     title: "Environmental Cleaning",
     description: "Comprehensive sanitation services for offices, facilities, and public spaces.",
   },
   {
     icon: Recycle,
+    id: "recycling",
     title: "Recycling Programs",
     description: "Waste segregation and recycling initiatives that support circular economy principles.",
   },
   {
     icon: Package,
+    id: "sanitary-bins",
     title: "Sanitary Bins",
     description: "Distribution and maintenance of sanitary bins for proper waste disposal.",
   },
   {
     icon: BookOpen,
+    id: "consulting",
     title: "Consulting",
     description: "Expert waste management consulting to optimize your environmental practices.",
   },
@@ -52,17 +58,19 @@ export function ServicesPreview() {
 
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {services.map((service) => (
-            <Card key={service.title} className="group transition-all hover:border-primary/50 hover:shadow-lg">
-              <CardHeader>
-                <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-lg bg-primary/10 transition-colors group-hover:bg-primary/20">
-                  <service.icon className="h-6 w-6 text-primary" />
-                </div>
-                <CardTitle className="text-xl">{service.title}</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <CardDescription className="text-base">{service.description}</CardDescription>
-              </CardContent>
-            </Card>
+            <Link key={service.id} to={`/services#${service.id}`} className="group rounded-lg">
+              <Card className="h-full transition-all group-hover:border-primary/50 group-hover:shadow-lg">
+                <CardHeader>
+                  <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-lg bg-primary/10 transition-colors group-hover:bg-primary/20">
+                    <service.icon className="h-6 w-6 text-primary" />
+                  </div>
+                  <CardTitle className="text-xl">{service.title}</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <CardDescription className="text-base">{service.description}</CardDescription>
+                </CardContent>
+              </Card>
+            </Link>
           ))}
         </div>
 

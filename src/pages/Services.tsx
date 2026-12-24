@@ -1,24 +1,31 @@
+import { Link } from "react-router-dom";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { CTASection } from "@/components/home/CTASection";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Trash2, Bug, Sparkles, Recycle, Package, BookOpen, CheckCircle } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { claims } from "@/content/claims";
+import { usePageMeta } from "@/hooks/use-page-meta";
 
 const services = [
   {
     icon: Trash2,
+    id: "waste-collection",
     title: "Industrial & Commercial Waste Collection",
     description: "Comprehensive waste collection services tailored to your business operations.",
     features: [
       "Scheduled pickups (daily, weekly, or custom)",
       "Multiple container sizes available",
-      "Hazardous waste handling certification",
-      "Real-time tracking and reporting",
-      "24/7 emergency collection services",
+      ...(claims.hazardousWaste.confirmed ? ["Hazardous waste handling certification"] : []),
+      ...(claims.tracking.confirmed ? ["Real-time tracking and reporting"] : []),
+      ...(claims.emergency.confirmed ? ["24/7 emergency collection services"] : []),
+      "Pickups that fit your opening hours",
     ],
   },
   {
     icon: Bug,
+    id: "fumigation",
     title: "Fumigation & Pest Control",
     description: "Professional pest management solutions for safe, hygienic premises.",
     features: [
@@ -31,6 +38,7 @@ const services = [
   },
   {
     icon: Sparkles,
+    id: "cleaning",
     title: "Environmental Cleaning & Sanitation",
     description: "Deep cleaning and sanitation services for all types of facilities.",
     features: [
@@ -43,6 +51,7 @@ const services = [
   },
   {
     icon: Recycle,
+    id: "recycling",
     title: "Waste Segregation & Recycling",
     description: "Sustainable waste management through proper segregation and recycling.",
     features: [
@@ -50,11 +59,12 @@ const services = [
       "Recycling bin provision",
       "Plastics, paper, and metal recycling",
       "Organic waste composting",
-      "Recycling reports and certificates",
+      claims.recyclingCertificates.confirmed ? "Recycling reports and certificates" : "Recycling reports",
     ],
   },
   {
     icon: Package,
+    id: "sanitary-bins",
     title: "Sanitary Bin Distribution",
     description: "Complete sanitary bin solutions for proper waste disposal.",
     features: [
@@ -67,6 +77,7 @@ const services = [
   },
   {
     icon: BookOpen,
+    id: "consulting",
     title: "Environmental Consulting",
     description: "Expert guidance on waste management best practices and compliance.",
     features: [
@@ -80,6 +91,11 @@ const services = [
 ];
 
 const Services = () => {
+  usePageMeta(
+    "Our Services",
+    "Waste collection, fumigation and pest control, cleaning, recycling, sanitary bins and environmental consulting for businesses in Kenya.",
+  );
+
   return (
     <div className="flex min-h-screen flex-col">
       <Header />
@@ -104,7 +120,7 @@ const Services = () => {
           <div className="container px-4 md:px-6">
             <div className="grid gap-8">
               {services.map((service, index) => (
-                <Card key={service.title} className={`overflow-hidden ${index % 2 === 1 ? 'lg:flex-row-reverse' : ''}`}>
+                <Card key={service.id} id={service.id} className="scroll-mt-20 overflow-hidden">
                   <div className="grid lg:grid-cols-2">
                     <div className={`flex flex-col justify-center p-6 lg:p-10 ${index % 2 === 1 ? 'lg:order-2' : ''}`}>
                       <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-xl bg-primary/10">
@@ -112,6 +128,9 @@ const Services = () => {
                       </div>
                       <CardTitle className="mb-3 text-2xl">{service.title}</CardTitle>
                       <CardDescription className="text-base">{service.description}</CardDescription>
+                      <Button asChild variant="outline" className="mt-6 w-fit">
+                        <Link to={`/contact?service=${service.id}`}>Request a Quote</Link>
+                      </Button>
                     </div>
                     <div className={`bg-muted/30 p-6 lg:p-10 ${index % 2 === 1 ? 'lg:order-1' : ''}`}>
                       <h4 className="mb-4 font-semibold text-foreground">What's Included:</h4>

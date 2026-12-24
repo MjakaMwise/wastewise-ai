@@ -3,6 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Menu, X, Phone } from "lucide-react";
 import logo from "@/assets/logo.jpg";
+import { site } from "@/config/site";
 
 const navLinks = [
   { name: "Home", path: "/" },
@@ -40,9 +41,9 @@ export function Header() {
         </nav>
 
         <div className="hidden items-center gap-4 md:flex">
-          <a href="tel:0725929621" className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary">
+          <a href={site.phoneLink} className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary">
             <Phone className="h-4 w-4" />
-            0725 929621
+            {site.phone}
           </a>
           <Button asChild>
             <Link to="/contact">Get Quote</Link>
@@ -53,7 +54,8 @@ export function Header() {
         <button
           className="md:hidden"
           onClick={() => setIsMenuOpen(!isMenuOpen)}
-          aria-label="Toggle menu"
+          aria-label={isMenuOpen ? "Close menu" : "Open menu"}
+          aria-expanded={isMenuOpen}
         >
           {isMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
         </button>
@@ -78,12 +80,12 @@ export function Header() {
               </Link>
             ))}
             <div className="flex flex-col gap-2 pt-4">
-              <a href="tel:0725929621" className="flex items-center gap-2 text-sm text-muted-foreground">
+              <a href={site.phoneLink} className="flex items-center gap-2 text-sm text-muted-foreground">
                 <Phone className="h-4 w-4" />
-                0725 929621
+                {site.phone}
               </a>
               <Button asChild className="w-full">
-                <Link to="/contact">Get Quote</Link>
+                <Link to="/contact" onClick={() => setIsMenuOpen(false)}>Get Quote</Link>
               </Button>
             </div>
           </nav>

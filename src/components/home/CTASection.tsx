@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import { site } from "@/config/site";
 import { Phone, ArrowRight } from "lucide-react";
 
 export function CTASection() {
@@ -17,12 +18,12 @@ export function CTASection() {
           </div>
           <div className="flex flex-col gap-4 sm:flex-row">
             <Button size="lg" variant="secondary" asChild>
-              <a href="tel:0725929621">
+              <a href={site.phoneLink}>
                 <Phone className="mr-2 h-4 w-4" />
                 Call Now
               </a>
             </Button>
-            <Button size="lg" variant="outline" className="border-primary-foreground text-primary-foreground hover:bg-primary-foreground hover:text-primary" asChild>
+            <Button size="lg" variant="outline" className="border-primary-foreground bg-transparent text-primary-foreground hover:bg-primary-foreground hover:text-primary" asChild>
               <Link to="/contact">
                 Request Quote
                 <ArrowRight className="ml-2 h-4 w-4" />
